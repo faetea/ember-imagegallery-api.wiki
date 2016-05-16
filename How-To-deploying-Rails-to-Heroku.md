@@ -175,3 +175,4 @@ Can also login to Heroku website and edit config vars on your app’s settings t
 Content Summarized from these References:
 - [Heroku Rails4](https://devcenter.heroku.com/articles/getting-started-with-rails4)
 - [Heroku config-vars](https://devcenter.heroku.com/articles/config-vars)
+- [GA-WDI-Boston Rails-Heroku](https://github.com/ga-wdi-boston/rails-deployment-heroku-study)
