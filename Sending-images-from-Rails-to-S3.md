@@ -7,11 +7,17 @@ If you are using S3 storage, aws-sdk >= 2.0.0 requires you to make a few small c
 - If setting permissions anywhere, such as in an initializer, the format for permissions changed from underscore to hyphen.  For example, `:public_read` needs to be changed to `public-read`.
 ```
 
-Include the paperclip gem in your Gemfile.  I did it like this:
-```
-gem "paperclip", :git => "git://github.com/thoughtbot/paperclip.git"
-gem 'aws-sdk', '>= 2.0.34'
-```
+To install Imagemagick on Mac OS X, run the following with Homebrew:
+
+`brew install imagemagick`
+
+## Paperclip Installation
+
+Include the paperclip gem in your Gemfile.  I choose to include it in a way where it will always get the latest version of the Paperclip gem:
+
+`gem "paperclip", :git => "git://github.com/thoughtbot/paperclip.git"`
+
+I choose to store my files using Amazon's S3 service. To do so, include `gem 'aws-sdk', '>= 2.0.34'` in your Gemfile.
 
 Update App and install the gem using `bundle install`.
 
@@ -77,19 +83,40 @@ class Collection < ActiveRecord::Base
 end
 ```
 
+## Add to Controller
+
+Inside the Collection Controller's private methods, permit the new "cover" parameter when creating the Collection model by adding it to the strong params like this:
+
+```
+def collection_params
+  params.require(:collection).permit(:name, :desc, :cover)
+end
+```
+
+## S3 & Paperclip
+
+To modify the Paperclip::Attachment.default_options Hash, I created an initializer for my Paperclip default settings:
+
+config/initializers/paperclip.rb
+```
+# Paperclip default setting initializer
+Paperclip::Attachment.default_options[:storage] = :s3
+Paperclip::Attachment.default_options[:s3_credentials] = {
+  bucket: ENV['S3_BUCKET_NAME'],
+  access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+  secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+  s3_region: ENV['AWS_REGION']
+}
+```
+
 
 
 Referenced:
 - [ga-wdi-boston rails-paperclip](https://github.com/ga-wdi-boston/rails-paperclip)
 - [thoughtbot/paperclip](https://github.com/thoughtbot/paperclip)
+- [how-to-install-image-magick-and-setup-paperclip](http://robmclarty.com/blog/how-to-install-image-magick-and-setup-paperclip)
 - [imagemagick resize/fill](http://www.imagemagick.org/Usage/resize/#fill)
 - [imagemagick crop/trim](http://www.imagemagick.org/Usage/crop/#trim)
 - [Heroku paperclip-s3](https://devcenter.heroku.com/articles/paperclip-s3)
 - [Rubydoc Paperclip S3](http://www.rubydoc.info/gems/paperclip/Paperclip/Storage/S3)
 - [Github AWS SDK Ruby](https://github.com/aws/aws-sdk-ruby)
-- [how-to-install-image-magick-and-setup-paperclip](http://robmclarty.com/blog/how-to-install-image-magick-and-setup-paperclip)
-
-
-https://blog.engineyard.com/2015/active-model-serializers
-http://www.sitepoint.com/active-model-serializers-rails-and-json-oh-my/
-rails g serializer user
