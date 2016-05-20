@@ -11,7 +11,7 @@ To install Imagemagick on Mac OS X, run the following with Homebrew:
 
 `brew install imagemagick`
 
-## Paperclip Installation
+## Configuration for Paperclip & S3 
 
 Include the paperclip gem in your Gemfile.  I choose to include it in a way where it will always get the latest version of the Paperclip gem:
 
@@ -19,7 +19,23 @@ Include the paperclip gem in your Gemfile.  I choose to include it in a way wher
 
 I choose to store my files using Amazon's S3 service. To do so, include `gem 'aws-sdk', '>= 2.0.34'` in your Gemfile.
 
-Update App and install the gem using `bundle install`.
+After modifying the Gemfile, run `bundle install` to install the gem, then restart the Rails server.
+
+To specify the AWS configuration variables I created an initializer for my Paperclip default settings:
+
+config/initializers/paperclip.rb
+```
+# Paperclip default setting initializer
+Paperclip::Attachment.default_options[:storage] = :s3
+Paperclip::Attachment.default_options[:s3_credentials] = {
+  bucket: ENV['S3_BUCKET_NAME'],
+  access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+  secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+  s3_region: ENV['AWS_REGION']
+}
+```
+
+## Model Attachment
 
 Create a new migration to add the cover(attachment) columns to the collection(model) table.  The Paperclip gem includes a handy migration helper to do just this, but you can do it manually if you want.  
 Run:
@@ -93,21 +109,6 @@ def collection_params
 end
 ```
 
-## S3 & Paperclip
-
-To modify the Paperclip::Attachment.default_options Hash, I created an initializer for my Paperclip default settings:
-
-config/initializers/paperclip.rb
-```
-# Paperclip default setting initializer
-Paperclip::Attachment.default_options[:storage] = :s3
-Paperclip::Attachment.default_options[:s3_credentials] = {
-  bucket: ENV['S3_BUCKET_NAME'],
-  access_key_id: ENV['AWS_ACCESS_KEY_ID'],
-  secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
-  s3_region: ENV['AWS_REGION']
-}
-```
 
 
 
@@ -118,5 +119,3 @@ Referenced:
 - [imagemagick resize/fill](http://www.imagemagick.org/Usage/resize/#fill)
 - [imagemagick crop/trim](http://www.imagemagick.org/Usage/crop/#trim)
 - [Heroku paperclip-s3](https://devcenter.heroku.com/articles/paperclip-s3)
-- [Rubydoc Paperclip S3](http://www.rubydoc.info/gems/paperclip/Paperclip/Storage/S3)
-- [Github AWS SDK Ruby](https://github.com/aws/aws-sdk-ruby)
