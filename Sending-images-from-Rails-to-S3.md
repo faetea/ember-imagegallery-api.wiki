@@ -1,12 +1,5 @@
 I am using the Paperclip Gem to manage User image uploads from Rails to S3.  The steps for how I set up my Ember client are [here](https://github.com/faetea/ember-imagegallery/wiki/Set-up-image-upload-in-Ember).
 
-```
-Paperclip is now compatible with aws-sdk >= 2.0.0.
-If you are using S3 storage, aws-sdk >= 2.0.0 requires you to make a few small changes:
-- You must set the `s3_region`
-- If setting permissions anywhere, such as in an initializer, the format for permissions changed from underscore to hyphen.  For example, `:public_read` needs to be changed to `public-read`.
-```
-
 To install Imagemagick on Mac OS X, run the following with Homebrew:
 
 `brew install imagemagick`
@@ -20,6 +13,15 @@ Include the paperclip gem in your Gemfile.  I choose to include it in a way wher
 I choose to store my files using Amazon's S3 service. To do so, include `gem 'aws-sdk', '>= 2.0.34'` in your Gemfile.
 
 After modifying the Gemfile, run `bundle install` to install the gem, then restart the Rails server.
+
+You may see a message like this:
+
+```
+Paperclip is now compatible with aws-sdk >= 2.0.0.
+If you are using S3 storage, aws-sdk >= 2.0.0 requires you to make a few small changes:
+- You must set the `s3_region`
+- If setting permissions anywhere, such as in an initializer, the format for permissions changed from underscore to hyphen.  For example, `:public_read` needs to be changed to `public-read`.
+```
 
 To specify the AWS configuration variables I created an initializer for my Paperclip default settings:
 
